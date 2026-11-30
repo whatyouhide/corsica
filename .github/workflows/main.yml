@@ -9,21 +9,19 @@ on:
 jobs:
   test:
     name: Test (Elixir ${{ matrix.elixir }} | Erlang/OTP ${{ matrix.otp }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - otp: "27.2"
-            elixir: "1.18"
+          - otp: "27.3.4.1"
+            elixir: "1.18.4"
             coverage: true
             lint: true
             dialyzer: true
-            os: "ubuntu-22.04"
 
-          - otp: "23.0"
-            elixir: "1.12"
-            os: "ubuntu-20.04"
+          - otp: "24.3.4.17"
+            elixir: "1.12.3"
 
     env:
       GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
@@ -42,7 +40,7 @@ jobs:
 
       - name: Cache built dependencies
         id: cache-deps
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: |
             deps
@@ -58,7 +56,7 @@ jobs:
       # Don't cache PLTs based on mix.lock hash, as Dialyzer can incrementally update even old ones.
       # Cache key based on Elixir & Erlang version (also useful when running in matrix).
       - name: Cache Dialyzer's PLT
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         id: cache-plt
         with:
           path: plts
